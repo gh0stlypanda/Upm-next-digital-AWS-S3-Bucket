@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tienda Online AWS - Gestión de Pedidos</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e5e7eb;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      color: #111827;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .modo-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .modo-badge.conectado {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+      color: #111827;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .total-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+      font-size: 0.85rem;
+      padding: 8px 12px;
+    }
+
+    .btn-secondary:hover {
+      background: #d1d5db;
+    }
+
+    .btn-sm {
+      font-size: 0.8rem;
+      padding: 5px 10px;
+    }
+
+    .consulta-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .consulta-row input {
+      flex: 1;
+    }
+
+    .consulta-row button {
+      width: auto;
+      white-space: nowrap;
+    }
+
+    .mensaje {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .mensaje.ok {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .mensaje.error {
+      display: block;
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .resultado-consulta {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.92rem;
+    }
+
+    .resultado-consulta p {
+      margin-bottom: 6px;
+    }
+
+    .resultado-consulta p:last-child {
+      margin-bottom: 0;
+    }
+
+    .tabla-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tabla-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    th {
+      background: #f9fafb;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-pendiente {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-procesando {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .badge-enviado {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .badge-entregado {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Tienda Online AWS</h1>
+        <p>Crea nuevos pedidos y consulta su estado en tiempo real.</p>
+      </div>
+      <span id="modoBadge" class="modo-badge">Modo demo (localStorage)</span>
+    </header>
+
+    <div class="grid">
+      <!-- Crear pedido -->
+      <section class="card">
+        <h2>Crear nuevo pedido</h2>
+        <form id="formPedido">
+          <div class="form-group">
+            <label for="cliente">Nombre del cliente</label>
+            <input type="text" id="cliente" placeholder="Ej. Ana García" required />
+          </div>
+
+          <div class="form-group">
+            <label for="producto">Producto</label>
+            <select id="producto" required></select>
+          </div>
+
+          <div class="form-group">
+            <label for="cantidad">Cantidad</label>
+            <input type="number" id="cantidad" min="1" max="100" value="1" required />
+          </div>
+
+          <div class="total-box">
+            <span>Total estimado:</span>
+            <span id="totalEstimado">0,00 €</span>
+          </div>
+
+          <button type="submit" class="btn-primary">Crear pedido</button>
+        </form>
+        <div id="mensajeCrear" class="mensaje"></div>
+      </section>
+
+      <!-- Consultar estado por ID -->
+      <section class="card">
+        <h2>Consultar estado de pedido</h2>
+        <form id="formConsulta">
+          <label for="buscarId">ID del pedido</label>
+          <div class="consulta-row">
+            <input type="text" id="buscarId" placeholder="Ej. PED-1001" required />
+            <button type="submit" class="btn-primary">Buscar</button>
+          </div>
+        </form>
+        <div id="resultadoConsulta" class="resultado-consulta">
+          <p style="color: #6b7280;">Introduce un ID de pedido para ver su estado actual.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Listado de pedidos -->
+    <section class="card">
+      <div class="tabla-header">
+        <h2>Listado de pedidos</h2>
+        <button id="btnRecargar" type="button" class="btn-secondary">Actualizar lista</button>
+      </div>
+
+      <div class="tabla-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Cliente</th>
+              <th>Producto</th>
+              <th>Cant.</th>
+              <th>Total</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+              <th id="colAcciones">Acción (demo)</th>
+            </tr>
+          </thead>
+          <tbody id="tablaPedidos"></tbody>
+        </table>
+      </div>
+      <div id="mensajeLista" class="mensaje"></div>
+    </section>
+  </div>
+
+  <script>
+    // Si ya tienes API Gateway / backend en AWS, pega aquí tu URL base:
+    // Ejemplo: "https://abc12345.execute-api.eu-west-1.amazonaws.com/prod/pedidos"
+    const API_URL = "";
+
+    const STORAGE_KEY = "tienda_aws_pedidos";
+    const ESTADOS_FLUJO = ["Pendiente", "En preparación", "Enviado", "Entregado"];
+
+    const PRODUCTOS = [
+      { id: "P1", nombre: "Portátil Pro 14\"", precio: 899 },
+      { id: "P2", nombre: "Monitor 27\" 4K", precio: 299 },
+      { id: "P3", nombre: "Teclado Mecánico", precio: 69 },
+      { id: "P4", nombre: "Auriculares Inalámbricos", precio: 85 }
+    ];
+
+    const PEDIDOS_INICIALES = [
+      {
+        id: "PED-1001",
+        cliente: "Carlos López",
+        producto: "Portátil Pro 14\"",
+        cantidad: 1,
+        total: 899,
+        fecha: "19/12/2026",
+        estado: "Enviado"
+      },
+      {
+        id: "PED-1002",
+        cliente: "María Sánchez",
+        producto: "Teclado Mecánico",
+        cantidad: 2,
+        total: 138,
+        fecha: "19/12/2026",
+        estado: "En preparación"
+      }
+    ];
+
+    let pedidosActuales = [];
+    let idConsultado = "";
+
+    const selectProducto = document.getElementById("producto");
+    const inputCantidad = document.getElementById("cantidad");
+    const totalEstimadoEl = document.getElementById("totalEstimado");
+    const formPedido = document.getElementById("formPedido");
+    const formConsulta = document.getElementById("formConsulta");
+    const tablaPedidos = document.getElementById("tablaPedidos");
+    const resultadoConsulta = document.getElementById("resultadoConsulta");
+    const modoBadge = document.getElementById("modoBadge");
+    const colAcciones = document.getElementById("colAcciones");
+    const btnRecargar = document.getElementById("btnRecargar");
+
+    function escapeHtml(texto) {
+      return String(texto ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatearMoneda(valor) {
+      return Number(valor || 0).toLocaleString("es-ES", {
+        style: "currency",
+        currency: "EUR"
+      });
+    }
+
+    function claseBadge(estado) {
+      const normalizado = String(estado || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+      if (normalizado.includes("entregado")) return "badge-entregado";
+      if (normalizado.includes("enviado")) return "badge-enviado";
+      if (normalizado.includes("preparacion") || normalizado.includes("procesando")) {
+        return "badge-procesando";
+      }
+      return "badge-pendiente";
+    }
+
+    function mostrarMensaje(elementId, texto, tipo) {
+      const el = document.getElementById(elementId);
+      el.textContent = texto;
+      el.className = `mensaje ${tipo}`;
+      setTimeout(() => {
+        el.className = "mensaje";
+      }, 5000);
+    }
+
+    function cargarProductos() {
+      selectProducto.innerHTML = PRODUCTOS.map(
+        (p) => `<option value="${p.id}">${escapeHtml(p.nombre)} — ${formatearMoneda(p.precio)}</option>`
+      ).join("");
+      actualizarTotal();
+    }
+
+    function actualizarTotal() {
+      const prod = PRODUCTOS.find((p) => p.id === selectProducto.value);
+      const qty = Math.max(1, parseInt(inputCantidad.value, 10) || 1);
+      const total = prod ? prod.precio * qty : 0;
+      totalEstimadoEl.textContent = formatearMoneda(total);
+    }
+
+    function leerLocal() {
+      const guardado = localStorage.getItem(STORAGE_KEY);
+      if (!guardado) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(PEDIDOS_INICIALES));
+        return [...PEDIDOS_INICIALES];
+      }
+      try {
+        return JSON.parse(guardado);
+      } catch {
+        return [...PEDIDOS_INICIALES];
+      }
+    }
+
+    function guardarLocal(pedidos) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(pedidos));
+    }
+
+    async function obtenerPedidos() {
+      if (API_URL) {
+        const res = await fetch(API_URL, { method: "GET" });
+        if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
+        const data = await res.json();
+        return Array.isArray(data) ? data : (data.pedidos || []);
+      }
+      return leerLocal();
+    }
+
+    async function registrarPedido(nuevoPedido) {
+      if (API_URL) {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(nuevoPedido)
+        });
+        if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
+        const data = await res.json();
+        return data.pedido || data || nuevoPedido;
+      }
+
+      const lista = leerLocal();
+      const maxNum = lista.reduce((max, p) => {
+        const n = parseInt(String(p.id).replace(/\D/g, ""), 10);
+        return Number.isNaN(n) ? max : Math.max(max, n);
+      }, 1000);
+
+      const creado = {
+        ...nuevoPedido,
+        id: `PED-${maxNum + 1}`,
+        estado: "Pendiente",
+        fecha: new Date().toLocaleDateString("es-ES")
+      };
+
+      lista.unshift(creado);
+      guardarLocal(lista);
+      return creado;
+    }
+
+    function renderTabla(pedidos) {
+      const esDemo = !API_URL;
+      colAcciones.style.display = esDemo ? "" : "none";
+
+      if (!pedidos.length) {
+        tablaPedidos.innerHTML = `
+          <tr>
+            <td colspan="${esDemo ? 8 : 7}" class="empty-state">No hay pedidos registrados todavía.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tablaPedidos.innerHTML = pedidos.map((p) => {
+        const idxEstado = ESTADOS_FLUJO.indexOf(p.estado);
+        const puedeAvanzar = esDemo && idxEstado !== -1 && idxEstado < ESTADOS_FLUJO.length - 1;
+        const accionHtml = esDemo
+          ? `<td>${puedeAvanzar
+              ? `<button type="button" class="btn-secondary btn-sm btn-avanzar" data-id="${escapeHtml(p.id)}">Avanzar estado</button>`
+              : `<span style="color:#6b7280;font-size:0.8rem;">Finalizado</span>`}</td>`
+          : "";
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(p.id)}</strong></td>
+            <td>${escapeHtml(p.cliente)}</td>
+            <td>${escapeHtml(p.producto)}</td>
+            <td>${escapeHtml(p.cantidad)}</td>
+            <td>${formatearMoneda(p.total)}</td>
+            <td>${escapeHtml(p.fecha)}</td>
+            <td><span class="badge ${claseBadge(p.estado)}">${escapeHtml(p.estado)}</span></td>
+            ${accionHtml}
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderConsulta(pedido, buscado) {
+      if (!pedido) {
+        resultadoConsulta.innerHTML = `
+          <p style="color:#991b1b;">No se encontró ningún pedido con el ID <strong>${escapeHtml(buscado)}</strong>.</p>
+        `;
+        return;
+      }
+
+      resultadoConsulta.innerHTML = `
+        <p><strong>ID:</strong> ${escapeHtml(pedido.id)}</p>
+        <p><strong>Cliente:</strong> ${escapeHtml(pedido.cliente)}</p>
+        <p><strong>Producto:</strong> ${escapeHtml(pedido.producto)} (x${escapeHtml(pedido.cantidad)})</p>
+        <p><strong>Total:</strong> ${formatearMoneda(pedido.total)}</p>
+        <p><strong>Fecha:</strong> ${escapeHtml(pedido.fecha)}</p>
+        <p><strong>Estado actual:</strong> <span class="badge ${claseBadge(pedido.estado)}">${escapeHtml(pedido.estado)}</span></p>
+      `;
+    }
+
+    async function cargarLista() {
+      try {
+        pedidosActuales = await obtenerPedidos();
+        renderTabla(pedidosActuales);
+        if (idConsultado) {
+          const encontrado = pedidosActuales.find(
+            (p) => String(p.id).toUpperCase() === idConsultado.toUpperCase()
+          );
+          renderConsulta(encontrado, idConsultado);
+        }
+      } catch (err) {
+        mostrarMensaje("mensajeLista", `No se pudieron cargar los pedidos: ${err.message}`, "error");
+      }
+    }
+
+    selectProducto.addEventListener("change", actualizarTotal);
+    inputCantidad.addEventListener("input", actualizarTotal);
+
+    formPedido.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cliente = document.getElementById("cliente").value.trim();
+      const prod = PRODUCTOS.find((p) => p.id === selectProducto.value);
+      const cantidad = Math.max(1, parseInt(inputCantidad.value, 10) || 1);
+
+      if (!cliente || !prod) return;
+
+      try {
+        const nuevo = await registrarPedido({
+          cliente,
+          producto: prod.nombre,
+          cantidad,
+          total: prod.precio * cantidad
+        });
+
+        formPedido.reset();
+        inputCantidad.value = "1";
+        actualizarTotal();
+        mostrarMensaje("mensajeCrear", `Pedido ${nuevo.id} creado correctamente.`, "ok");
+
+        idConsultado = nuevo.id;
+        document.getElementById("buscarId").value = nuevo.id;
+        await cargarLista();
+      } catch (err) {
+        mostrarMensaje("mensajeCrear", `Error al crear el pedido: ${err.message}`, "error");
+      }
+    });
+
+    formConsulta.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const buscado = document.getElementById("buscarId").value.trim();
+      if (!buscado) return;
+
+      idConsultado = buscado;
+      await cargarLista();
+    });
+
+    tablaPedidos.addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn-avanzar");
+      if (!btn || API_URL) return;
+
+      const id = btn.dataset.id;
+      const lista = leerLocal();
+      const pedido = lista.find((p) => p.id === id);
+      if (!pedido) return;
+
+      const idx = ESTADOS_FLUJO.indexOf(pedido.estado);
+      if (idx !== -1 && idx < ESTADOS_FLUJO.length - 1) {
+        pedido.estado = ESTADOS_FLUJO[idx + 1];
+        guardarLocal(lista);
+        cargarLista();
+      }
+    });
+
+    btnRecargar.addEventListener("click", cargarLista);
+
+    // Inicialización
+    if (API_URL) {
+      modoBadge.textContent = "Conectado a AWS API";
+      modoBadge.classList.add("conectado");
+    }
+    cargarProductos();
+    cargarLista();
+  </script>
+</body>
+</html>
